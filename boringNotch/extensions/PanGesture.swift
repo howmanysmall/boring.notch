@@ -54,41 +54,63 @@ struct PanGestureView: NSViewRepresentable {
         
         @objc func handleEvent(_ event: NSEvent) {
             if event.type == .scrollWheel {
+                // Reset accumulators at the start of a new gesture
+                if event.phase == .began {
+                    accumulatedScrollDeltaX = 0
+                    accumulatedScrollDeltaY = 0
+                }
+                
                 accumulatedScrollDeltaX += event.scrollingDeltaX
                 accumulatedScrollDeltaY += event.scrollingDeltaY
                 
+                // Only trigger actions on gesture end to ensure complete gesture detection
+                guard event.phase == .ended else { return }
+                
+                let dx = accumulatedScrollDeltaX
+                let dy = accumulatedScrollDeltaY
+                
+                // Axis-dominance detection: require the primary axis to be at least 2× the other axis
+                // This prevents vertical swipes from triggering horizontal handlers and vice versa
                 switch direction {
-                    case .down:
-                        if accumulatedScrollDeltaY > 0 {
-                            handle()
+                    case .left, .right:
+                        // For horizontal gestures, X movement must dominate Y by 2×
+                        guard abs(dx) > abs(dy) * 2 else {
+                            resetAccumulators()
+                            return
                         }
-                    case .up:
-                        if accumulatedScrollDeltaY < 0 {
-                            handle()
+                        
+                        // With natural scrolling (default on macOS):
+                        // - Swipe LEFT (fingers move left) → scrollingDeltaX is POSITIVE
+                        // - Swipe RIGHT (fingers move right) → scrollingDeltaX is NEGATIVE
+                        // This is inverted from non-natural scrolling behavior
+                        if direction == .left && dx > 0 {
+                            action(abs(dx), event.phase)
+                        } else if direction == .right && dx < 0 {
+                            action(abs(dx), event.phase)
                         }
-                    case .left:
-                        if accumulatedScrollDeltaX < 0 {
-                            handle()
+                        
+                    case .up, .down:
+                        // For vertical gestures, Y movement must dominate X by 2×
+                        guard abs(dy) > abs(dx) * 2 else {
+                            resetAccumulators()
+                            return
                         }
-                    case .right:
-                        if accumulatedScrollDeltaX > 0 {
-                            handle()
+                        
+                        // Check if the direction matches the accumulated delta sign
+                        if direction == .down && dy > 0 {
+                            action(abs(dy), event.phase)
+                        } else if direction == .up && dy < 0 {
+                            action(abs(dy), event.phase)
                         }
                 }
                 
-                func handle() {
-                    if (direction == .left || direction == .right) {
-                        action(abs(accumulatedScrollDeltaX), event.phase)
-                    } else {
-                        action(abs(accumulatedScrollDeltaY), event.phase)
-                    }
-                }
-                
-                if event.phase == .ended {
-                    accumulatedScrollDeltaY = 0
-                    accumulatedScrollDeltaX = 0
-                }
+                resetAccumulators()
             }
+        }
+        
+        private func resetAccumulators() {
+            accumulatedScrollDeltaX = 0
+            accumulatedScrollDeltaY = 0
         }
     }
 }

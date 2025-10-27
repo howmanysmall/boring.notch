@@ -113,6 +113,8 @@
 		B1D6FD432C6603730015F173 /* SoftwareUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */; };
 		B1FEB4992C7686630066EBBC /* PanGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FEB4982C7686630066EBBC /* PanGesture.swift */; };
 		F38DE6482D8243E7008B5C6D /* BatteryActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */; };
+	E743B38265FC2C641F858349 /* HapticHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65C0288971714FE9726ECB89 /* HapticHelper.swift */; };
+	74A3A7C1953430FBEC43DD37 /* TrackChangeIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 469A15D16F66D50FC2CEB14F /* TrackChangeIndicator.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -240,6 +242,8 @@
 		B1ECFA032C6FE58A002ACD87 /* CoreDisplay.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreDisplay.framework; path = ../../../../../System/Library/Frameworks/CoreDisplay.framework; sourceTree = "<group>"; };
 		B1FEB4982C7686630066EBBC /* PanGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanGesture.swift; sourceTree = "<group>"; };
 		F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryActivityManager.swift; sourceTree = "<group>"; };
+	65C0288971714FE9726ECB89 /* HapticHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticHelper.swift; sourceTree = "<group>"; };
+	469A15D16F66D50FC2CEB14F /* TrackChangeIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackChangeIndicator.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -304,6 +308,7 @@
 				1153BD972D9881F900979FB0 /* AppleScriptHelper.swift */,
 				14288DD62C6E015000B9F80C /* AudioPlayer.swift */,
 				14288E0B2C6F8EC000B9F80C /* AppIcons.swift */,
+				65C0288971714FE9726ECB89 /* HapticHelper.swift */,
 			);
 			path = helpers;
 			sourceTree = "<group>";
@@ -344,6 +349,7 @@
 				B10F84A22C6C9596009F3026 /* TestView.swift */,
 				14288DFD2C6E9A4700B9F80C /* BoringSystemTiles.swift */,
 				507266DA2C908E2E00A2D00D /* HoverButton.swift */,
+				469A15D16F66D50FC2CEB14F /* TrackChangeIndicator.swift */,
 			);
 			path = components;
 			sourceTree = "<group>";
@@ -799,6 +805,8 @@
 				B1C448982C972CC4001F0858 /* ListItemPopover.swift in Sources */,
 				B19016242CC15B5000E3F12E /* Constants.swift in Sources */,
 				11CFC6632E09918400748C80 /* MusicControllerSelectionView.swift in Sources */,
+				E743B38265FC2C641F858349 /* HapticHelper.swift in Sources */,
+				74A3A7C1953430FBEC43DD37 /* TrackChangeIndicator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
