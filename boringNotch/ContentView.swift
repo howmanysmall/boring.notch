@@ -13,6 +13,11 @@ import KeyboardShortcuts
 import SwiftUI
 import SwiftUIIntrospect
 
+enum TrackChangeDirection {
+    case next
+    case previous
+}
+
 struct ContentView: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var webcamManager = WebcamManager.shared
@@ -30,6 +35,7 @@ struct ContentView: View {
     @State private var gestureProgress: CGFloat = .zero
 
     @State private var haptics: Bool = false
+    @State private var trackChangeDirection: TrackChangeDirection? = nil
 
     @Namespace var albumArtNamespace
 
@@ -132,6 +138,15 @@ struct ContentView: View {
                             handleUpGesture(translation: translation, phase: phase)
                         }
                 }
+                .conditionalModifier(Defaults[.mediaChangeWithHorizontalGestures] && Defaults[.enableGestures]) { view in
+                    view
+                        .panGesture(direction: .left) { translation, phase in
+                            handleLeftSwipe(translation: translation, phase: phase)
+                        }
+                        .panGesture(direction: .right) { translation, phase in
+                            handleRightSwipe(translation: translation, phase: phase)
+                        }
+                }
                 .onAppear(perform: {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                         withAnimation(vm.animation) {
@@ -162,7 +177,7 @@ struct ContentView: View {
                         }
                     }
                 }
-                .sensoryFeedback(.alignment, trigger: haptics)
+                .sensoryFeedback(.impact(weight: .heavy, intensity: 1.0), trigger: haptics)
                 .contextMenu {
                     Button("Settings") {
                         SettingsWindowController.shared.showWindow()
@@ -187,6 +202,12 @@ struct ContentView: View {
                 ? .black.opacity(0.2) : .clear, radius: Defaults[.cornerRadiusScaling] ? 6 : 4
         )
         .background(dragDetector)
+        .overlay(alignment: .center) {
+            if let direction = trackChangeDirection {
+                TrackChangeIndicator(direction: direction)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
         .environmentObject(vm)
     }
 
@@ -554,6 +575,56 @@ struct ContentView: View {
 
                 if Defaults[.enableHaptics] {
                     haptics.toggle()
+                }
+            }
+        }
+    }
+
+    private func handleLeftSwipe(translation: CGFloat, phase: NSEvent.Phase) {
+        // Only trigger when music is active
+        guard (musicManager.isPlaying || !musicManager.isPlayerIdle) else { return }
+
+        // Threshold of 50 points prevents accidental triggers; only trigger on gesture end
+        if phase == .ended && translation > 50 {
+            // Natural scrolling: swipe left (fingers move left) = previous track
+            musicManager.previousTrack()
+
+            if Defaults[.enableHaptics] {
+                HapticHelper.shared.impact()
+            }
+            
+            // Show visual feedback
+            withAnimation(.spring(duration: 0.3)) {
+                trackChangeDirection = .previous
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                withAnimation(.spring(duration: 0.2)) {
+                    trackChangeDirection = nil
+                }
+            }
+        }
+    }
+
+    private func handleRightSwipe(translation: CGFloat, phase: NSEvent.Phase) {
+        // Only trigger when music is active
+        guard (musicManager.isPlaying || !musicManager.isPlayerIdle) else { return }
+
+        // Threshold of 50 points prevents accidental triggers; only trigger on gesture end
+        if phase == .ended && translation > 50 {
+            // Natural scrolling: swipe right (fingers move right) = next track
+            musicManager.nextTrack()
+
+            if Defaults[.enableHaptics] {
+                HapticHelper.shared.impact()
+            }
+            
+            // Show visual feedback
+            withAnimation(.spring(duration: 0.3)) {
+                trackChangeDirection = .next
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                withAnimation(.spring(duration: 0.2)) {
+                    trackChangeDirection = nil
                 }
             }
         }
